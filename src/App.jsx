@@ -1,3 +1,4 @@
+
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import './App.css';
@@ -5,116 +6,7 @@ import './App.css';
 const ADMIN_EMAIL = 'admin@klinhbeauty.com';
 const ADMIN_PASSWORD = 'KlinhAdmin@123';
 
-const products = [
-  {
-    id: 1,
-    name: 'Serum DIVE IN Hyaluronic Acid',
-    brand: 'Torriden',
-    cat: 'Chăm sóc da',
-    price: 289000,
-    volume: '50ml',
-    image: 'https://www.keoji.com.au/cdn/shop/files/Dive-InLowMoleculeHyaluronicAcidSerum_50ml_2_1400x.jpg?v=1713679198',
-    description: 'Serum DIVE IN Hyaluronic Acid của Torriden là tinh chất dưỡng ẩm với thành phần nổi bật là Hyaluronic Acid. Sản phẩm hướng đến việc bổ sung độ ẩm, giúp làn da mềm mại và căng mịn hơn.',
-    benefits: [
-      'Bổ sung độ ẩm cho da.',
-      'Hỗ trợ duy trì độ ẩm tự nhiên của da.',
-      'Giúp da mềm mại và mịn màng hơn.'
-    ],
-    skinType: 'Phù hợp với nhiều loại da, đặc biệt là da thiếu ẩm.',
-    usage: 'Sau bước làm sạch và toner, lấy một lượng serum vừa đủ thoa đều lên mặt. Vỗ nhẹ để sản phẩm thẩm thấu, sau đó tiếp tục các bước dưỡng da.',
-    note: 'Nên sử dụng kết hợp với kem dưỡng ẩm để hỗ trợ duy trì độ ẩm cho da.'
-  },
-  {
-    id: 2,
-    name: 'Kem dưỡng UreaRepair',
-    brand: 'Eucerin',
-    cat: 'Dưỡng ẩm',
-    price: 315000,
-    volume: '75ml',
-    image: 'https://static.thcdn.com/productimg/1600/1600/11115980-7354608724237845.jpg',
-    description: 'Eucerin UreaRepair là dòng sản phẩm dưỡng ẩm tập trung vào việc chăm sóc làn da khô và thiếu ẩm. Sản phẩm giúp bổ sung độ ẩm, hỗ trợ cải thiện cảm giác khô ráp và mang lại sự mềm mại cho da.',
-    benefits: [
-      'Hỗ trợ cấp ẩm cho làn da khô.',
-      'Giúp cải thiện cảm giác da khô ráp.',
-      'Hỗ trợ duy trì độ mềm mại của da.'
-    ],
-    skinType: 'Thích hợp với làn da khô hoặc có dấu hiệu thiếu ẩm. Cần kiểm tra đúng phiên bản sản phẩm trước khi sử dụng.',
-    usage: 'Lấy một lượng kem vừa đủ, thoa nhẹ nhàng lên vùng da cần chăm sóc sau bước làm sạch.',
-    note: 'Sử dụng theo hướng dẫn trên bao bì. Nếu xuất hiện dấu hiệu kích ứng, nên ngừng sử dụng.'
-  },
-  {
-    id: 3,
-    name: 'Anessa Mild Milk SPF50+',
-    brand: 'Anessa',
-    cat: 'Chống nắng',
-    price: 425000,
-    volume: '60ml',
-    image: 'https://image.hsv-tech.io/0x1900/bbx/anessa_essence_uv_sunscreen_mild_milk_60ml_4ee4fb2d8b0a44879cb6f56330ff33f7.png',
-    description: 'Anessa Mild Milk SPF50+ là sản phẩm chống nắng dạng sữa với chỉ số chống nắng SPF50+. Sản phẩm được thiết kế để hỗ trợ bảo vệ da trước tác động của tia UV khi hoạt động ngoài trời.',
-    benefits: [
-      'Hỗ trợ bảo vệ da trước tia UV.',
-      'Dạng sữa thuận tiện khi thoa lên da.',
-      'Phù hợp để bổ sung vào quy trình chăm sóc da ban ngày.'
-    ],
-    skinType: 'Có thể cân nhắc cho làn da nhạy cảm; nên kiểm tra bảng thành phần và hướng dẫn của đúng phiên bản.',
-    usage: 'Sử dụng ở bước cuối của quy trình chăm sóc da buổi sáng. Thoa lượng phù hợp lên vùng da tiếp xúc với ánh nắng trước khi ra ngoài. Thoa lại theo hướng dẫn trên bao bì.',
-    note: 'Không nên bỏ qua việc thoa lại kem chống nắng khi hoạt động ngoài trời trong thời gian dài.'
-  },
-  {
-    id: 4,
-    name: 'Nước tẩy trang Hydrabio H2O',
-    brand: 'Bioderma',
-    cat: 'Làm sạch',
-    price: 189000,
-    volume: '500ml',
-    image: 'https://www.afya-pharmacy.bg/files/products/bioderma-hydrabio-h2o-micelarna-voda-500ml.png',
-    description: 'Bioderma Hydrabio H2O là nước tẩy trang ứng dụng công nghệ micellar, hỗ trợ làm sạch bụi bẩn và lớp trang điểm trên da. Sản phẩm thuộc dòng Hydrabio dành cho nhu cầu chăm sóc làn da thiếu ẩm.',
-    benefits: [
-      'Hỗ trợ loại bỏ bụi bẩn và lớp trang điểm.',
-      'Giúp làm sạch da sau một ngày hoạt động.',
-      'Phù hợp để sử dụng trong bước làm sạch đầu tiên.'
-    ],
-    skinType: 'Dòng Hydrabio hướng đến làn da thiếu ẩm. Nên kiểm tra thông tin trên bao bì để xác định phiên bản phù hợp.',
-    usage: 'Thấm nước tẩy trang vào bông cotton, nhẹ nhàng lau khắp mặt. Với vùng trang điểm, giữ bông trên da trong giây lát rồi lau nhẹ. Thực hiện các bước làm sạch tiếp theo nếu cần.',
-    note: 'Tránh để sản phẩm tiếp xúc trực tiếp với mắt. Không chà xát mạnh khi làm sạch.'
-  },
-  {
-    id: 5,
-    name: 'Tinh chất White Perfect',
-    brand: "L'Oreal",
-    cat: 'Chăm sóc da',
-    price: 259000,
-    volume: '175ml',
-    image: 'https://cdn11.bigcommerce.com/s-iw1z8eqogn/images/stencil/1280x1280/products/524/1760/2ewrrt__36461.1561526733.jpg?c=2',
-    description: 'White Perfect là sản phẩm thuộc dòng chăm sóc da White Perfect của L’Oreal. Sản phẩm hướng đến nhu cầu chăm sóc làn da, hỗ trợ cải thiện vẻ ngoài tươi sáng và đều màu hơn.',
-    benefits: [
-      'Hỗ trợ chăm sóc và dưỡng da.',
-      'Góp phần mang lại vẻ ngoài tươi sáng cho làn da.',
-      'Có thể kết hợp trong quy trình chăm sóc da hằng ngày theo hướng dẫn của sản phẩm.'
-    ],
-    skinType: 'Nên kiểm tra thông tin phiên bản và bảng thành phần để lựa chọn phù hợp với loại da.',
-    usage: 'Sử dụng theo hướng dẫn trên bao bì của sản phẩm. Thoa một lượng vừa đủ lên da sau bước làm sạch.',
-    note: 'Tên White Perfect có thể được sử dụng cho nhiều sản phẩm khác nhau. Cần xác nhận đúng loại sản phẩm và công dụng theo bao bì.'
-  },
-  {
-    id: 6,
-    name: 'Toner DIVE IN Hyaluronic Acid',
-    brand: 'Torriden',
-    cat: 'Chăm sóc da',
-    price: 289000,
-    volume: '300ml',
-    image: 'https://entrevida.com/cdn/shop/products/8809784600206_2048x.jpg?v=1637027332',
-    description: 'Toner DIVE IN Hyaluronic Acid của Torriden là sản phẩm dưỡng da có thành phần nổi bật là Hyaluronic Acid, hỗ trợ bổ sung độ ẩm sau bước làm sạch và giúp da sẵn sàng cho các bước dưỡng tiếp theo.',
-    benefits: [
-      'Hỗ trợ cấp ẩm cho da sau khi rửa mặt.',
-      'Giúp da mềm mại và dễ chịu hơn.',
-      'Hỗ trợ chuẩn bị da cho các bước serum và kem dưỡng.'
-    ],
-    skinType: 'Phù hợp với nhiều loại da, đặc biệt là da có nhu cầu bổ sung độ ẩm.',
-    usage: 'Sau khi rửa mặt, lấy một lượng toner vừa đủ ra lòng bàn tay hoặc bông cotton. Thoa nhẹ nhàng lên mặt, tránh vùng mắt.',
-    note: 'Có thể kết hợp với serum và kem dưỡng trong quy trình chăm sóc da hằng ngày.'
-  }
-];
+const API_URL = 'http://localhost:8080/api/products';
 
 const formatPrice = (price) =>
   Number(price || 0).toLocaleString('vi-VN') + 'đ';
@@ -195,10 +87,80 @@ export default function App() {
   const [orders, setOrders] = useState(() => readStorage('klinh-orders', []));
   const [reviews, setReviews] = useState(() => readStorage('klinh-reviews', []));
 
+  // Dữ liệu sản phẩm được lấy từ Spring Boot API.
+  const [products, setProducts] = useState([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+  const [productsError, setProductsError] = useState('');
+
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('Tất cả');
   const [page, setPage] = useState('home');
   const [item, setItem] = useState(null);
+
+  const [user, setUser] = useState(getCurrentUser);
+
+  const [favorites, setFavorites] = useState(() =>
+    getFavorites(getCurrentUser()?.email)
+  );
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
+  const [authMode, setAuthMode] = useState('login');
+  const [payment, setPayment] = useState('COD');
+  const [rating, setRating] = useState(5);
+  const [reviewContent, setReviewContent] = useState('');
+
+  // Lấy danh sách sản phẩm từ PostgreSQL thông qua Spring Boot API.
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchProducts = async () => {
+      try {
+        setProductsLoading(true);
+        setProductsError('');
+
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+          throw new Error(
+            `Không thể tải sản phẩm. Mã lỗi: ${response.status}`
+          );
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+          throw new Error('Dữ liệu sản phẩm trả về không hợp lệ.');
+        }
+
+        if (isMounted) {
+          setProducts(data);
+        }
+      } catch (error) {
+        console.error('Lỗi tải sản phẩm:', error);
+
+        if (isMounted) {
+          setProductsError(
+            error.message || 'Không thể kết nối đến máy chủ.'
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setProductsLoading(false);
+        }
+      }
+    };
+
+    fetchProducts();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const navigateToPage = (nextPage, product = null) => {
     const paths = {
@@ -222,42 +184,26 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
-  const [user, setUser] = useState(getCurrentUser);
-
-  const [favorites, setFavorites] = useState(() =>
-    getFavorites(getCurrentUser()?.email)
-  );
-
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-
-  const [authMode, setAuthMode] = useState('login');
-  const [payment, setPayment] = useState('COD');
-  const [rating, setRating] = useState(5);
-  const [reviewContent, setReviewContent] = useState('');
-
   const categories = [
     'Tất cả',
-    ...new Set(products.map((p) => p.cat))
+    ...new Set(products.map((p) => p.cat).filter(Boolean))
   ];
 
+  // Tìm kiếm và lọc sản phẩm từ dữ liệu API.
   const shown = useMemo(() => {
     return products.filter((p) => {
-      const keyword = q.toLowerCase();
+      const keyword = q.trim().toLowerCase();
 
       const matchSearch =
-        p.name.toLowerCase().includes(keyword) ||
-        p.brand.toLowerCase().includes(keyword);
+        (p.name || '').toLowerCase().includes(keyword) ||
+        (p.brand || '').toLowerCase().includes(keyword);
 
       const matchCategory =
         cat === 'Tất cả' || p.cat === cat;
 
       return matchSearch && matchCategory;
     });
-  }, [q, cat]);
+  }, [products, q, cat]);
 
   const saveUsers = (nextUsers) => {
     setUsers(nextUsers);
@@ -481,14 +427,18 @@ export default function App() {
 
   const isAdmin = user?.role === 'ADMIN';
 
+  // Điều hướng trang và xử lý trang chi tiết sản phẩm.
   useEffect(() => {
+    // Chờ API tải xong trước khi kiểm tra sản phẩm.
+    if (productsLoading) return;
+
     const path = location.pathname;
 
     const productMatch = path.match(/^\/products\/(\d+)$/);
 
     if (productMatch) {
       const product = products.find(
-        (p) => p.id === Number(productMatch[1])
+        (p) => Number(p.id) === Number(productMatch[1])
       );
 
       if (product) {
@@ -546,7 +496,14 @@ export default function App() {
       setItem(null);
       navigate('/', { replace: true });
     }
-  }, [location.pathname, user, isAdmin, navigate]);
+  }, [
+    location.pathname,
+    user,
+    isAdmin,
+    navigate,
+    products,
+    productsLoading
+  ]);
 
   const myOrders = orders.filter(
     (order) => order.customerEmail === user?.email
@@ -971,14 +928,32 @@ export default function App() {
                 </select>
               </div>
 
-              <div className="grid">
-                {shown.map(renderProductCard)}
-              </div>
-
-              {shown.length === 0 && (
+              {productsLoading ? (
                 <p className="empty">
-                  Không tìm thấy sản phẩm phù hợp.
+                  Đang tải danh sách sản phẩm...
                 </p>
+              ) : productsError ? (
+                <div className="empty">
+                  <p>{productsError}</p>
+                  <button
+                    className="primary"
+                    onClick={() => window.location.reload()}
+                  >
+                    Thử tải lại
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="grid">
+                    {shown.map(renderProductCard)}
+                  </div>
+
+                  {shown.length === 0 && (
+                    <p className="empty">
+                      Không tìm thấy sản phẩm phù hợp.
+                    </p>
+                  )}
+                </>
               )}
             </section>
           </>
@@ -1035,7 +1010,7 @@ export default function App() {
               <div className="description-block">
                 <h3>Công dụng nổi bật</h3>
                 <ul>
-                  {item.benefits.map((benefit, index) => (
+                  {(item.benefits || []).map((benefit, index) => (
                     <li key={index}>{benefit}</li>
                   ))}
                 </ul>
@@ -1557,15 +1532,23 @@ export default function App() {
 
             <h2>Danh sách sản phẩm</h2>
 
-            <div className="admin-table">
-              {products.map((p) => (
-                <div className="admin-product-row" key={p.id}>
-                  <span>{p.name}</span>
-                  <span>{p.brand}</span>
-                  <strong>{formatPrice(p.price)}</strong>
-                </div>
-              ))}
-            </div>
+            {productsLoading ? (
+              <p className="empty">Đang tải danh sách sản phẩm...</p>
+            ) : productsError ? (
+              <p className="empty">{productsError}</p>
+            ) : products.length === 0 ? (
+              <p className="empty">Chưa có sản phẩm nào.</p>
+            ) : (
+              <div className="admin-table">
+                {products.map((p) => (
+                  <div className="admin-product-row" key={p.id}>
+                    <span>{p.name}</span>
+                    <span>{p.brand}</span>
+                    <strong>{formatPrice(p.price)}</strong>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         )}
 
