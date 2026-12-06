@@ -1,12 +1,9 @@
-
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import api from './api';
 import './App.css';
 
-const ADMIN_EMAIL = 'admin@klinhbeauty.com';
-const ADMIN_PASSWORD = 'KlinhAdmin@123';
-
-const API_URL = 'http://localhost:8080/api/products';
+const API_URL = '/products';
 
 const formatPrice = (price) =>
   Number(price || 0).toLocaleString('vi-VN') + 'đ';
@@ -20,43 +17,9 @@ const readStorage = (key, fallback) => {
   }
 };
 
-// Khởi tạo tài khoản Admin mặc định nếu chưa tồn tại.
-const initializeUsers = () => {
-  const users = readStorage('klinh-users', []);
-
-  const adminExists = users.some(
-    (u) => u.email === ADMIN_EMAIL
-  );
-
-  if (!adminExists) {
-    users.push({
-      id: 'admin-default',
-      fullName: 'Quản trị viên',
-      email: ADMIN_EMAIL,
-      phone: '',
-      password: ADMIN_PASSWORD,
-      role: 'ADMIN',
-      status: 'ACTIVE',
-      createdAt: new Date().toISOString()
-    });
-
-    localStorage.setItem('klinh-users', JSON.stringify(users));
-  }
-
-  return users;
-};
-
 const getCurrentUser = () => {
   const saved = readStorage('klinh-user', null);
-
-  if (!saved) return null;
-
-  if (typeof saved === 'string') {
-    const users = readStorage('klinh-users', []);
-    return users.find((u) => u.email === saved) || null;
-  }
-
-  return saved;
+  return saved && typeof saved === 'object' ? saved : null;
 };
 
 const getFavorites = (email) => {
@@ -82,7 +45,7 @@ export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [users, setUsers] = useState(() => initializeUsers());
+  const [users, setUsers] = useState(() => readStorage('klinh-users', []));
   const [cart, setCart] = useState(() => readStorage('klinh-cart', []));
   const [orders, setOrders] = useState(() => readStorage('klinh-orders', []));
   const [reviews, setReviews] = useState(() => readStorage('klinh-reviews', []));
@@ -91,6 +54,26 @@ export default function App() {
   const [products, setProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState('');
+
+  // Trạng thái biểu mẫu quản lý sản phẩm dành cho Admin.
+  const emptyProductForm = {
+    name: '',
+    brand: '',
+    cat: '',
+    price: '',
+    volume: '',
+    image: '',
+    description: '',
+    benefitsText: '',
+    skinType: '',
+    usage: '',
+    note: ''
+  };
+
+  const [showProductForm, setShowProductForm] = useState(false);
+  const [editingProductId, setEditingProductId] = useState(null);
+  const [productForm, setProductForm] = useState(emptyProductForm);
+  const [productSaving, setProductSaving] = useState(false);
 
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('Tất cả');
@@ -123,15 +106,8 @@ export default function App() {
         setProductsLoading(true);
         setProductsError('');
 
-        const response = await fetch(API_URL);
-
-        if (!response.ok) {
-          throw new Error(
-            `Không thể tải sản phẩm. Mã lỗi: ${response.status}`
-          );
-        }
-
-        const data = await response.json();
+        const response = await api.get(API_URL);
+        const data = response.data;
 
         if (!Array.isArray(data)) {
           throw new Error('Dữ liệu sản phẩm trả về không hợp lệ.');
@@ -694,6 +670,129 @@ export default function App() {
     );
 
     saveOrders(nextOrders);
+  };
+
+  // Mở biểu mẫu để thêm sản phẩm mới.
+  const openCreateProductForm = () => {
+    if (!isAdmin) return;
+    setEditingProductId(null);
+    setProductForm({ ...emptyProductForm });
+    setShowProductForm(true);
+  };
+
+  // Mở biểu mẫu và điền dữ liệu sản phẩm cần chỉnh sửa.
+  const openEditProductForm = (product) => {
+    if (!isAdmin) return;
+    setEditingProductId(product.id);
+    setProductForm({
+      name: product.name || '',
+      brand: product.brand || '',
+      cat: product.cat || '',
+      price: product.price ?? '',
+      volume: product.volume || '',
+      image: product.image || '',
+      description: product.description || '',
+      benefitsText: Array.isArray(product.benefits)
+        ? product.benefits.join('\n')
+        : '',
+      skinType: product.skinType || '',
+      usage: product.usage || '',
+      note: product.note || ''
+    });
+    setShowProductForm(true);
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  };
+
+  const handleProductFormChange = (e) => {
+    const { name, value } = e.target;
+    setProductForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const resetProductForm = () => {
+    setProductForm({ ...emptyProductForm });
+    setEditingProductId(null);
+    setShowProductForm(false);
+  };
+
+  // Gửi POST khi thêm mới hoặc PUT khi cập nhật sản phẩm.
+  const saveProduct = async (e) => {
+    e.preventDefault();
+
+    if (!isAdmin) {
+      alert('Bạn không có quyền thực hiện chức năng này!');
+      return;
+    }
+
+    if (!productForm.name.trim() || !productForm.brand.trim() ||
+        !productForm.cat.trim() || productForm.price === '' ||
+        Number(productForm.price) < 0 || !Number.isFinite(Number(productForm.price))) {
+      alert('Vui lòng nhập tên, thương hiệu, danh mục và giá sản phẩm hợp lệ!');
+      return;
+    }
+
+    const payload = {
+      name: productForm.name.trim(),
+      brand: productForm.brand.trim(),
+      cat: productForm.cat.trim(),
+      price: Number(productForm.price),
+      volume: productForm.volume.trim(),
+      image: productForm.image.trim(),
+      description: productForm.description.trim(),
+      benefits: productForm.benefitsText
+        .split('\n')
+        .map((value) => value.trim())
+        .filter(Boolean),
+      skinType: productForm.skinType.trim(),
+      usage: productForm.usage.trim(),
+      note: productForm.note.trim()
+    };
+
+    try {
+      setProductSaving(true);
+      if (editingProductId) {
+        await api.put(`${API_URL}/${editingProductId}`, payload);
+      } else {
+        await api.post(API_URL, payload);
+      }
+
+      const refreshResponse = await api.get(API_URL);
+      const refreshedProducts = refreshResponse.data;
+      setProducts(refreshedProducts);
+      setProductsError('');
+      resetProductForm();
+      alert(editingProductId ? 'Cập nhật sản phẩm thành công!' : 'Thêm sản phẩm thành công!');
+    } catch (error) {
+      console.error('Lỗi lưu sản phẩm:', error);
+      alert(error.message || 'Không thể lưu sản phẩm. Vui lòng thử lại.');
+    } finally {
+      setProductSaving(false);
+    }
+  };
+
+  // Xóa sản phẩm bằng API DELETE.
+  const deleteProduct = async (product) => {
+    if (!isAdmin) {
+      alert('Bạn không có quyền thực hiện chức năng này!');
+      return;
+    }
+
+    if (!window.confirm(`Bạn có chắc muốn xóa sản phẩm "${product.name}" không?`)) {
+      return;
+    }
+
+    try {
+      await api.delete(`${API_URL}/${product.id}`);
+
+      setProducts((prev) => prev.filter((p) => p.id !== product.id));
+      if (item?.id === product.id) {
+        setItem(null);
+        navigateToPage('admin');
+      }
+      alert('Đã xóa sản phẩm thành công!');
+    } catch (error) {
+      console.error('Lỗi xóa sản phẩm:', error);
+      alert(error.message || 'Không thể xóa sản phẩm. Vui lòng thử lại.');
+    }
   };
 
   const renderProductCard = (p) => (
@@ -1530,7 +1629,60 @@ export default function App() {
               </div>
             )}
 
-            <h2>Danh sách sản phẩm</h2>
+            <div className="admin-product-heading">
+              <h2>Danh sách sản phẩm</h2>
+              <button className="primary" type="button" onClick={openCreateProductForm}>
+                + Thêm sản phẩm
+              </button>
+            </div>
+
+            {showProductForm && (
+              <form className="auth admin-product-form" onSubmit={saveProduct}>
+                <h3>{editingProductId ? 'Cập nhật sản phẩm' : 'Thêm sản phẩm mới'}</h3>
+
+                <label htmlFor="product-name">Tên sản phẩm *</label>
+                <input id="product-name" name="name" value={productForm.name} onChange={handleProductFormChange} required />
+
+                <label htmlFor="product-brand">Thương hiệu *</label>
+                <input id="product-brand" name="brand" value={productForm.brand} onChange={handleProductFormChange} required />
+
+                <label htmlFor="product-cat">Danh mục *</label>
+                <input id="product-cat" name="cat" value={productForm.cat} onChange={handleProductFormChange} placeholder="Ví dụ: Chăm sóc da" required />
+
+                <label htmlFor="product-price">Giá (VNĐ) *</label>
+                <input id="product-price" name="price" type="number" min="0" step="1" value={productForm.price} onChange={handleProductFormChange} required />
+
+                <label htmlFor="product-volume">Dung tích</label>
+                <input id="product-volume" name="volume" value={productForm.volume} onChange={handleProductFormChange} />
+
+                <label htmlFor="product-image">Đường dẫn hình ảnh</label>
+                <input id="product-image" name="image" type="url" value={productForm.image} onChange={handleProductFormChange} />
+
+                <label htmlFor="product-description">Mô tả sản phẩm</label>
+                <textarea id="product-description" name="description" rows="3" value={productForm.description} onChange={handleProductFormChange} />
+
+                <label htmlFor="product-benefits">Công dụng (mỗi công dụng một dòng)</label>
+                <textarea id="product-benefits" name="benefitsText" rows="4" value={productForm.benefitsText} onChange={handleProductFormChange} />
+
+                <label htmlFor="product-skin-type">Loại da phù hợp</label>
+                <input id="product-skin-type" name="skinType" value={productForm.skinType} onChange={handleProductFormChange} />
+
+                <label htmlFor="product-usage">Hướng dẫn sử dụng</label>
+                <textarea id="product-usage" name="usage" rows="3" value={productForm.usage} onChange={handleProductFormChange} />
+
+                <label htmlFor="product-note">Lưu ý khi sử dụng</label>
+                <textarea id="product-note" name="note" rows="3" value={productForm.note} onChange={handleProductFormChange} />
+
+                <div className="product-form-actions">
+                  <button className="primary" type="submit" disabled={productSaving}>
+                    {productSaving ? 'Đang lưu...' : editingProductId ? 'Lưu thay đổi' : 'Thêm sản phẩm'}
+                  </button>
+                  <button className="remove" type="button" onClick={resetProductForm} disabled={productSaving}>
+                    Hủy
+                  </button>
+                </div>
+              </form>
+            )}
 
             {productsLoading ? (
               <p className="empty">Đang tải danh sách sản phẩm...</p>
@@ -1545,6 +1697,14 @@ export default function App() {
                     <span>{p.name}</span>
                     <span>{p.brand}</span>
                     <strong>{formatPrice(p.price)}</strong>
+                    <div className="admin-product-actions">
+                      <button className="detail-link" type="button" onClick={() => openEditProductForm(p)}>
+                        Sửa
+                      </button>
+                      <button className="remove" type="button" onClick={() => deleteProduct(p)}>
+                        Xóa
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

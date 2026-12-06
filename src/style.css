@@ -1071,3 +1071,554 @@ footer p {
     padding: 22px 16px;
   }
 }
+
+/* =========================================
+   PRODUCT REVIEWS
+========================================= */
+
+.review-section {
+  margin: 35px auto 60px;
+  max-width: 1000px;
+  padding: 30px;
+  background: #ffffff;
+  border: 1px solid #e5edf4;
+  border-radius: 20px;
+  box-shadow: 0 5px 20px #527fa80d;
+}
+
+.review-section h2 {
+  color: #315f91;
+  margin-bottom: 22px;
+}
+
+.review-summary {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  padding: 20px;
+  margin-bottom: 25px;
+  background: #f8fafc;
+  border-radius: 14px;
+}
+
+.average-rating {
+  color: #315f91;
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.stars {
+  color: #e6a23c;
+  letter-spacing: 3px;
+  font-size: 19px;
+}
+
+.rating-note {
+  color: #8495a5;
+  font-size: 13px;
+}
+
+.review-list {
+  display: grid;
+  gap: 15px;
+}
+
+.review-card {
+  padding: 18px;
+  border: 1px solid #e5edf4;
+  border-radius: 13px;
+}
+
+.review-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.review-heading strong {
+  color: #315f91;
+}
+
+.review-card p {
+  color: #536b82;
+  line-height: 1.7;
+}
+
+.review-form-area {
+  margin-top: 28px;
+  padding: 22px;
+  background: #f8fafc;
+  border-radius: 14px;
+}
+
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.review-form input,
+.review-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #dce6ef;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.rating-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.review-message {
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 10px;
+  background: #eaf3fa;
+  color: #315f91;
+}
+
+/* =========================================
+   ADMIN DASHBOARD
+========================================= */
+
+.admin-overview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 25px 0 35px;
+}
+
+.admin-card {
+  padding: 22px;
+  background: #f8fafc;
+  border: 1px solid #e5edf4;
+  border-radius: 15px;
+}
+
+.admin-card h3 {
+  color: #71869a;
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+.admin-card strong {
+  color: #315f91;
+  font-size: 27px;
+}
+
+.admin-product-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin: 25px 0 18px;
+}
+
+.admin-product-form {
+  max-width: 100%;
+}
+
+.product-form-actions,
+.admin-product-actions,
+.product-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-product-actions button {
+  padding: 8px 12px;
+  border: 1px solid #dce6ef;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #315f91;
+}
+
+.admin-product-actions button:hover {
+  background: #eaf3fa;
+}
+
+/* =========================================
+   REVIEW AND ADMIN RESPONSIVE
+========================================= */
+
+@media (max-width: 700px) {
+  .review-section {
+    padding: 20px 15px;
+  }
+
+  .review-summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .admin-card {
+    padding: 15px;
+  }
+
+  .admin-card strong {
+    font-size: 22px;
+  }
+
+  .admin-product-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .review-form-area {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 400px) {
+  .admin-overview {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================
+   ADMIN PRODUCT LIST - IMPROVED LAYOUT
+========================================= */
+
+.admin-table {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.admin-product-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(110px, 1fr) minmax(120px, 0.8fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 20px;
+  background: #ffffff;
+  border: 1px solid #e5edf4;
+  border-radius: 14px;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.admin-product-row:hover {
+  background: #f8fbfe;
+  box-shadow: 0 4px 14px #527fa812;
+}
+
+.admin-product-row span:first-child {
+  color: #315f91;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.admin-product-row span:nth-child(2) {
+  color: #71869a;
+  font-size: 14px;
+}
+
+.admin-product-row strong {
+  color: #315f91;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.admin-product-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.admin-product-actions button {
+  min-width: 55px;
+  padding: 9px 13px;
+  border: 1px solid #dce6ef;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #315f91;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-product-actions button:hover {
+  background: #eaf3fa;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .admin-product-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 15px;
+  }
+
+  .admin-product-row span:first-child {
+    grid-column: 1;
+  }
+
+  .admin-product-row span:nth-child(2) {
+    grid-column: 1;
+  }
+
+  .admin-product-row strong {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+  }
+
+  .admin-product-actions {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 400px) {
+  .admin-product-row {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .admin-product-actions button {
+    min-width: 45px;
+    padding: 7px 9px;
+  }
+}
+
+/* =========================================
+   ADMIN DASHBOARD - STATISTICS
+========================================= */
+
+.admin-card {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.admin-card strong {
+  flex-shrink: 0;
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+.admin-card span {
+  color: #536b82;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   ADMIN - EMPTY ORDER MESSAGE
+========================================= */
+
+.admin-section > .empty {
+  margin: 18px 0 30px;
+  padding: 24px 15px;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px solid #e5edf4;
+  border-radius: 14px;
+  color: #8495a5;
+  line-height: 1.6;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .admin-card {
+    gap: 7px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-card strong {
+    font-size: 25px;
+  }
+
+  .admin-card span {
+    font-size: 13px;
+  }
+
+  .admin-section > .empty {
+    padding: 18px 12px;
+    margin: 15px 0 25px;
+  }
+}
+
+/* =========================================
+   REVIEW SECTION - FINAL POLISH
+========================================= */
+
+.review-section {
+  max-width: 1050px;
+  padding: 32px;
+  margin: 40px auto 60px;
+}
+
+.review-section > h2 {
+  font-size: 25px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e5edf4;
+}
+
+.review-summary {
+  align-items: center;
+  gap: 30px;
+  padding: 25px;
+  background: linear-gradient(135deg, #f3f8fc, #ffffff);
+  border: 1px solid #e5edf4;
+}
+
+.average-rating {
+  min-width: 145px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.average-rating strong {
+  font-size: 46px;
+  line-height: 1.1;
+  color: #315f91;
+}
+
+.average-rating span {
+  color: #8495a5;
+  font-size: 13px;
+}
+
+.rating-note {
+  color: #536b82;
+  line-height: 1.7;
+}
+
+.review-list {
+  gap: 16px;
+}
+
+.review-card {
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e5edf4;
+  border-radius: 15px;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.review-card:hover {
+  border-color: #c9dceb;
+  box-shadow: 0 5px 16px #527fa810;
+}
+
+.review-heading {
+  flex-wrap: wrap;
+}
+
+.review-heading strong {
+  font-size: 15px;
+}
+
+.review-card p {
+  margin: 14px 0;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.review-card small {
+  color: #91a0ae;
+  font-size: 12px;
+}
+
+.review-form-area {
+  margin-top: 30px;
+  padding: 25px;
+  border: 1px solid #e5edf4;
+}
+
+.review-form-area h3 {
+  color: #315f91;
+  margin-bottom: 20px;
+}
+
+.rating-picker {
+  gap: 8px;
+}
+
+.rating-picker button {
+  width: 42px;
+  height: 42px;
+  border: 1px solid #dce6ef;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #c5ced7;
+  font-size: 25px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.rating-picker button.selected {
+  color: #e6a23c;
+  background: #fff8e9;
+  border-color: #f0d49b;
+}
+
+.rating-picker button:hover {
+  transform: translateY(-2px);
+  border-color: #e6a23c;
+}
+
+.review-form textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.review-form input:focus,
+.review-form textarea:focus {
+  outline: none;
+  border-color: #79a9d1;
+  box-shadow: 0 0 0 3px #dcecf8;
+}
+
+.review-message {
+  line-height: 1.7;
+  padding: 16px;
+}
+
+@media (max-width: 700px) {
+  .review-section {
+    padding: 20px 15px;
+  }
+
+  .review-summary {
+    padding: 18px;
+    gap: 15px;
+  }
+
+  .average-rating {
+    align-items: flex-start;
+  }
+
+  .average-rating strong {
+    font-size: 38px;
+  }
+
+  .review-card {
+    padding: 16px;
+  }
+
+  .review-form-area {
+    padding: 18px 14px;
+  }
+}
